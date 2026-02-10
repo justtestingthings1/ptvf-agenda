@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PT Agenda - Personal Trainer</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0A0E27">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PT Agenda">
+    <link rel="manifest" href="manifest.json">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E85A2B;
+            --secondary: #004E89;
+            --bg: #0A0E27;
+            --surface: #161B33;
+            --surface-light: #1E2540;
+            --text: #FFFFFF;
+            --text-dim: #A0A8C0;
+            --success: #00D9A3;
+            --warning: #FFB800;
+            --border: #2A3353;
+            --gym: #00D9A3;
+            --out: #8B5CF6;
+            --client: #FF6B35;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, var(--surface) 0%, var(--surface-light) 100%);
+            border-radius: 24px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--gym));
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            font-weight: 300;
+        }
+
+        .backup-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .backup-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface-light);
+            color: var(--text);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .backup-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .backup-btn.export {
+            border-color: var(--success);
+        }
+
+        .backup-btn.export:hover {
+            border-color: var(--success);
+            box-shadow: 0 4px 15px rgba(0, 217, 163, 0.3);
+        }
+
+        .backup-btn.import {
+            border-color: var(--warning);
+        }
+
+        .backup-btn.import:hover {
+            border-color: var(--warning);
+            box-shadow: 0 4px 15px rgba(255, 184, 0, 0.3);
+        }
+
+        #importFile {
+            display: none;
+        }
+
+        .event-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .edit-btn {
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #3B82F6;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .edit-btn:hover {
+            background: rgba(59, 130, 246, 0.25);
+            border-color: #3B82F6;
+        }
+
+        .client-dashboard-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .client-dashboard-content {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .client-dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .client-dashboard-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .close-dashboard {
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .close-dashboard:hover {
+            color: var(--text);
+        }
+
+        .client-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .client-item {
+            background: var(--surface-light);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .client-item:hover {
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .client-item-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .client-item-stats {
+            display: flex;
+            gap: 16px;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .client-sessions-list {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .session-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .date-selector {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .date-selector label {
+            display: block;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .date-selector input {
+            width: 100%;
+            padding: 14px;
+            background: var(--surface-light);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .date-selector input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border: none;
+            border-radius: 16px;
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.3);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(255, 107, 53, 0.4);
+        }
+
+        .add-btn:active {
+            transform: translateY(0);
+        }
+
+        .dashboard-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .dashboard-btn:hover {
+            border-color: var(--primary);
+            background: var(--surface-light);
+            transform: translateY(-2px);
+        }
+
+        .weekly-stats {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .weekly-stats-title {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .weekly-stats-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .weekly-stats-label {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .events-section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .event-card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 12px;
+            border-left: 4px solid;
+            position: relative;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .event-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .event-card.client {
+            border-left-color: var(--client);
+        }
+
+        .event-card.gym {
+            border-left-color: var(--gym);
+        }
+
+        .event-card.out {
+            border-left-color: var(--out);
+        }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .event-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .event-type.client {
+            background: rgba(255, 107, 53, 0.2);
+            color: var(--client);
+        }
+
+        .event-type.gym {
+            background: rgba(0, 217, 163, 0.2);
+            color: var(--gym);
+        }
+
+        .event-type.out {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--out);
+        }
+
+        .event-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .event-client {
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .event-date {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #EF4444;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .delete-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: #EF4444;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-state-text {
+            font-size: 1.1rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -40%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        .modal h3 {
+            margin-bottom: 24px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px;
+            background: var(--surface-light);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 1rem;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--text);
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--surface-light);
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .stat-card.client .stat-value { color: var(--client); }
+        .stat-card.gym .stat-value { color: var(--gym); }
+        .stat-card.out .stat-value { color: var(--out); }
+
+        .autocomplete-container {
+            position: relative;
+        }
+
+        .autocomplete-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--surface-light);
+            border: 2px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+
+        .autocomplete-suggestions.show {
+            display: block;
+        }
+
+        .autocomplete-item {
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            color: var(--text);
+        }
+
+        .autocomplete-item:hover {
+            background: var(--surface);
+        }
+
+        .autocomplete-item:last-child {
+            border-radius: 0 0 12px 12px;
+        }
+
+        .autocomplete-highlight {
+            color: var(--primary);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏋️ PT Agenda</h1>
+            <p class="subtitle">Gestão Profissional de Sessões</p>
+            
+            <div class="backup-buttons">
+                <button class="backup-btn export" onclick="exportData()">📥 Exportar</button>
+                <button class="backup-btn import" onclick="document.getElementById('importFile').click()">📤 Importar</button>
+                <input type="file" id="importFile" accept=".json" onchange="importData(event)">
+            </div>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card client">
+                <div class="stat-value" id="clientCount">0</div>
+                <div class="stat-label">Clientes</div>
+            </div>
+            <div class="stat-card gym">
+                <div class="stat-value" id="gymCount">0</div>
+                <div class="stat-label">Sala</div>
+            </div>
+            <div class="stat-card out">
+                <div class="stat-value" id="outCount">0</div>
+                <div class="stat-label">Livre</div>
+            </div>
+        </div>
+
+        <div class="weekly-stats">
+            <div class="weekly-stats-title">Treinos Dados</div>
+            <div class="weekly-stats-value" id="weeklyTrainings">0</div>
+            <div class="weekly-stats-label">Esta semana (Seg - Dom)</div>
+        </div>
+
+        <button class="dashboard-btn" onclick="openClientDashboard()">👥 Ver Histórico de Clientes</button>
+
+        <div class="date-selector">
+            <label for="filterDate">Filtrar por Data</label>
+            <input type="date" id="filterDate">
+        </div>
+
+        <button class="add-btn" onclick="openModal()">➕ Nova Entrada</button>
+
+        <div class="events-section">
+            <h2>📅 Agenda</h2>
+            <div id="eventsList"></div>
+        </div>
+    </div>
+
+    <div id="clientDashboardModal" class="client-dashboard-modal">
+        <div class="client-dashboard-content">
+            <div class="client-dashboard-header">
+                <h3 class="client-dashboard-title">📊 Histórico de Clientes</h3>
+                <button class="close-dashboard" onclick="closeClientDashboard()">✕</button>
+            </div>
+            <div id="clientDashboardList" class="client-list"></div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Nova Entrada</h3>
+            <form id="eventForm">
+                <div class="form-group">
+                    <label for="eventType">Tipo</label>
+                    <select id="eventType" required>
+                        <option value="out">🌟 Livre</option>
+                        <option value="client">👤 Sessão com Cliente</option>
+                        <option value="gym">🏋️ Sala</option>
+                    </select>
+                </div>
+                <div class="form-group" id="clientNameGroup">
+                    <label for="clientName">Nome do Cliente</label>
+                    <div class="autocomplete-container">
+                        <input type="text" id="clientName" placeholder="Ex: João Silva" autocomplete="off">
+                        <div class="autocomplete-suggestions" id="clientSuggestions"></div>
+                    </div>
+                </div>
+                <div class="form-group" id="workoutTypeGroup" style="display: none;">
+                    <label for="workoutType">Tipo de Treino</label>
+                    <div class="autocomplete-container">
+                        <input type="text" id="workoutType" placeholder="Ex: Pernas, Peito, Costas..." autocomplete="off">
+                        <div class="autocomplete-suggestions" id="workoutSuggestions"></div>
+                    </div>
+                </div>
+                <div class="form-group" id="clientStatsGroup" style="display: none;">
+                    <div style="background: var(--surface-light); padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
+                        <span style="color: var(--text-dim); font-size: 0.85rem;">Treinos este mês: </span>
+                        <span id="clientMonthCount" style="color: var(--primary); font-weight: 700; font-size: 1.1rem;">0</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="eventDate">Data</label>
+                    <input type="date" id="eventDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventStartTime">Hora Início</label>
+                    <input type="time" id="eventStartTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventEndTime">Hora Fim</label>
+                    <input type="time" id="eventEndTime" required>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let events = JSON.parse(localStorage.getItem('ptAgenda')) || [];
+        let clientNames = JSON.parse(localStorage.getItem('ptClientNames')) || [];
+        let workoutTypes = JSON.parse(localStorage.getItem('ptWorkoutTypes')) || [];
+
+        const eventTypeSelect = document.getElementById('eventType');
+        const clientNameGroup = document.getElementById('clientNameGroup');
+        const clientNameInput = document.getElementById('clientName');
+        const clientSuggestions = document.getElementById('clientSuggestions');
+        const workoutTypeGroup = document.getElementById('workoutTypeGroup');
+        const workoutTypeInput = document.getElementById('workoutType');
+        const workoutSuggestions = document.getElementById('workoutSuggestions');
+        const clientStatsGroup = document.getElementById('clientStatsGroup');
+        const clientMonthCount = document.getElementById('clientMonthCount');
+        const filterDateInput = document.getElementById('filterDate');
+
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('eventDate').value = today;
+        filterDateInput.value = today;
+
+        eventTypeSelect.addEventListener('change', function() {
+            if (this.value === 'client') {
+                clientNameGroup.style.display = 'block';
+                workoutTypeGroup.style.display = 'block';
+                clientStatsGroup.style.display = 'block';
+                clientNameInput.required = true;
+            } else {
+                clientNameGroup.style.display = 'none';
+                workoutTypeGroup.style.display = 'none';
+                clientStatsGroup.style.display = 'none';
+                clientNameInput.required = false;
+                clientNameInput.value = '';
+                workoutTypeInput.value = '';
+                clientMonthCount.textContent = '0';
+            }
+        });
+
+        // Hide client name field on load since 'out' is default
+        clientNameGroup.style.display = 'none';
+
+        // Autocomplete functionality for client names
+        clientNameInput.addEventListener('input', function() {
+            const searchTerm = this.value.trim().toLowerCase();
+            
+            if (searchTerm.length === 0) {
+                clientSuggestions.classList.remove('show');
+                clientMonthCount.textContent = '0';
+                return;
+            }
+            
+            const matches = clientNames.filter(name => 
+                name.toLowerCase().includes(searchTerm)
+            );
+            
+            if (matches.length === 0) {
+                clientSuggestions.classList.remove('show');
+                return;
+            }
+            
+            clientSuggestions.innerHTML = matches.map(name => {
+                const index = name.toLowerCase().indexOf(searchTerm);
+                const before = name.substring(0, index);
+                const match = name.substring(index, index + searchTerm.length);
+                const after = name.substring(index + searchTerm.length);
+                
+                return `<div class="autocomplete-item" data-name="${name}">
+                    ${before}<span class="autocomplete-highlight">${match}</span>${after}
+                </div>`;
+            }).join('');
+            
+            clientSuggestions.classList.add('show');
+            
+            // Add click listeners to suggestions
+            document.querySelectorAll('.autocomplete-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const selectedName = this.getAttribute('data-name');
+                    clientNameInput.value = selectedName;
+                    clientSuggestions.classList.remove('show');
+                    updateClientMonthCount(selectedName);
+                });
+            });
+        });
+
+        // Update client month count on blur
+        clientNameInput.addEventListener('blur', function() {
+            setTimeout(() => {
+                if (this.value.trim()) {
+                    updateClientMonthCount(this.value.trim());
+                }
+            }, 200);
+        });
+
+        // Function to count client's workouts this month
+        function updateClientMonthCount(clientName) {
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            
+            const count = events.filter(e => {
+                if (e.type !== 'client' || e.clientName !== clientName) return false;
+                const eventDate = new Date(e.date);
+                return eventDate.getMonth() === currentMonth && eventDate.getFullYear() === currentYear;
+            }).length;
+            
+            clientMonthCount.textContent = count;
+        }
+
+        // Autocomplete functionality for workout types
+        workoutTypeInput.addEventListener('input', function() {
+            const searchTerm = this.value.trim().toLowerCase();
+            
+            if (searchTerm.length === 0) {
+                workoutSuggestions.classList.remove('show');
+                return;
+            }
+            
+            const matches = workoutTypes.filter(type => 
+                type.toLowerCase().includes(searchTerm)
+            );
+            
+            if (matches.length === 0) {
+                workoutSuggestions.classList.remove('show');
+                return;
+            }
+            
+            workoutSuggestions.innerHTML = matches.map(type => {
+                const index = type.toLowerCase().indexOf(searchTerm);
+                const before = type.substring(0, index);
+                const match = type.substring(index, index + searchTerm.length);
+                const after = type.substring(index + searchTerm.length);
+                
+                return `<div class="autocomplete-item" data-name="${type}">
+                    ${before}<span class="autocomplete-highlight">${match}</span>${after}
+                </div>`;
+            }).join('');
+            
+            workoutSuggestions.classList.add('show');
+            
+            // Add click listeners to suggestions
+            document.querySelectorAll('#workoutSuggestions .autocomplete-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    workoutTypeInput.value = this.getAttribute('data-name');
+                    workoutSuggestions.classList.remove('show');
+                });
+            });
+        });
+
+        // Close suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!clientNameInput.contains(e.target) && !clientSuggestions.contains(e.target)) {
+                clientSuggestions.classList.remove('show');
+            }
+            if (!workoutTypeInput.contains(e.target) && !workoutSuggestions.contains(e.target)) {
+                workoutSuggestions.classList.remove('show');
+            }
+        });
+
+        filterDateInput.addEventListener('change', renderEvents);
+
+        function openModal() {
+            document.getElementById('modal').style.display = 'flex';
+            document.getElementById('modalTitle').textContent = '➕ Nova Entrada';
+            
+            // Use filtered date if available, otherwise use today
+            const filterDate = filterDateInput.value;
+            document.getElementById('eventDate').value = filterDate || today;
+            
+            const clientNameInput = document.getElementById('clientName');
+            clientNameInput.readOnly = false;
+            clientNameInput.style.backgroundColor = 'var(--surface-light)';
+            clientNameInput.style.cursor = 'text';
+            clientNameInput.style.opacity = '1';
+            
+            window.currentEditId = null;
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            document.getElementById('eventForm').reset();
+            clientNameGroup.style.display = 'none';
+            workoutTypeGroup.style.display = 'none';
+            clientStatsGroup.style.display = 'none';
+            clientSuggestions.classList.remove('show');
+            workoutSuggestions.classList.remove('show');
+            clientMonthCount.textContent = '0';
+            
+            const clientNameInput = document.getElementById('clientName');
+            clientNameInput.readOnly = false;
+            clientNameInput.style.backgroundColor = 'var(--surface-light)';
+            clientNameInput.style.cursor = 'text';
+            clientNameInput.style.opacity = '1';
+            
+            window.currentEditId = null;
+        }
+
+        document.getElementById('eventForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const eventDate = document.getElementById('eventDate').value;
+            const eventStartTime = document.getElementById('eventStartTime').value;
+            const eventEndTime = document.getElementById('eventEndTime').value;
+            const eventType = document.getElementById('eventType').value;
+            
+            // Validate end time is after start time
+            const [startHours, startMinutes] = eventStartTime.split(':').map(Number);
+            const [endHours, endMinutes] = eventEndTime.split(':').map(Number);
+            const startTimeInMinutes = startHours * 60 + startMinutes;
+            const endTimeInMinutes = endHours * 60 + endMinutes;
+            
+            if (endTimeInMinutes <= startTimeInMinutes) {
+                alert('❌ Erro!\n\nA Hora Fim tem de ser superior à Hora Início.');
+                return;
+            }
+            
+            // Validate time based on day of week
+            const dateObj = new Date(eventDate + 'T00:00:00');
+            const dayOfWeek = dateObj.getDay(); // 0=Sunday, 1=Monday, ..., 6=Saturday
+            
+            let minTime, maxTime, dayName;
+            
+            if (dayOfWeek >= 1 && dayOfWeek <= 5) { // Monday to Friday
+                minTime = 7 * 60; // 07:00
+                maxTime = 22 * 60; // 22:00
+                dayName = 'dias de semana (2ª a 6ª)';
+            } else if (dayOfWeek === 6) { // Saturday
+                minTime = 9 * 60; // 09:00
+                maxTime = 20 * 60; // 20:00
+                dayName = 'sábados';
+            } else { // Sunday
+                minTime = 9 * 60; // 09:00
+                maxTime = 13 * 60; // 13:00
+                dayName = 'domingos';
+            }
+            
+            if (startTimeInMinutes < minTime || endTimeInMinutes > maxTime) {
+                const minHour = String(Math.floor(minTime / 60)).padStart(2, '0');
+                const minMin = String(minTime % 60).padStart(2, '0');
+                const maxHour = String(Math.floor(maxTime / 60)).padStart(2, '0');
+                const maxMin = String(maxTime % 60).padStart(2, '0');
+                
+                alert(`❌ Horário inválido!\n\nEm ${dayName}, só é possível criar sessões entre ${minHour}:${minMin} e ${maxHour}:${maxMin}.`);
+                return;
+            }
+            
+            // Check for overlaps - now checking if new event overlaps with existing ones
+            const newEventStart = new Date(eventDate + 'T' + eventStartTime);
+            const newEventEnd = new Date(eventDate + 'T' + eventEndTime);
+            
+            for (let existingEvent of events) {
+                // Skip the event being edited
+                if (window.currentEditId && existingEvent.id === window.currentEditId) {
+                    continue;
+                }
+                
+                const existingStart = new Date(existingEvent.date + 'T' + existingEvent.startTime);
+                const existingEnd = new Date(existingEvent.date + 'T' + existingEvent.endTime);
+                
+                // Check if times overlap
+                if (newEventStart < existingEnd && newEventEnd > existingStart) {
+                    alert('❌ Conflito de horário!\n\nJá existe uma entrada que sobrepõe este horário.');
+                    return;
+                }
+            }
+            
+            // Check if we're editing or creating
+            if (window.currentEditId) {
+                // Update existing event
+                const eventIndex = events.findIndex(e => e.id === window.currentEditId);
+                if (eventIndex !== -1) {
+                    events[eventIndex] = {
+                        id: window.currentEditId,
+                        type: eventType,
+                        clientName: document.getElementById('clientName').value,
+                        workoutType: document.getElementById('workoutType').value,
+                        date: eventDate,
+                        startTime: eventStartTime,
+                        endTime: eventEndTime
+                    };
+                }
+                window.currentEditId = null;
+            } else {
+                // Create new event
+                const event = {
+                    id: Date.now(),
+                    type: eventType,
+                    clientName: document.getElementById('clientName').value,
+                    workoutType: document.getElementById('workoutType').value,
+                    date: eventDate,
+                    startTime: eventStartTime,
+                    endTime: eventEndTime
+                };
+                events.push(event);
+            }
+
+            // Save new client name if it's a client session and name doesn't exist
+            if (eventType === 'client') {
+                const clientName = document.getElementById('clientName').value;
+                if (clientName) {
+                    const trimmedName = clientName.trim();
+                    if (trimmedName && !clientNames.includes(trimmedName)) {
+                        clientNames.push(trimmedName);
+                        clientNames.sort();
+                        localStorage.setItem('ptClientNames', JSON.stringify(clientNames));
+                    }
+                }
+            }
+
+            // Save new workout type if it doesn't exist
+            if (eventType === 'client') {
+                const workoutType = document.getElementById('workoutType').value;
+                if (workoutType) {
+                    const trimmedType = workoutType.trim();
+                    if (trimmedType && !workoutTypes.includes(trimmedType)) {
+                        workoutTypes.push(trimmedType);
+                        workoutTypes.sort();
+                        localStorage.setItem('ptWorkoutTypes', JSON.stringify(workoutTypes));
+                    }
+                }
+            }
+
+            saveEvents();
+            renderEvents();
+            closeModal();
+        });
+
+        function exportData() {
+            const dataToExport = {
+                events: events,
+                clientNames: clientNames,
+                workoutTypes: workoutTypes,
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+
+            const dataStr = JSON.stringify(dataToExport, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            
+            const today = new Date().toISOString().split('T')[0];
+            link.download = `pt-agenda-backup-${today}.json`;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            alert('✅ Dados exportados com sucesso!');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (!importedData.events || !Array.isArray(importedData.events)) {
+                        throw new Error('Formato de ficheiro inválido');
+                    }
+
+                    const confirmMsg = `Importar ${importedData.events.length} eventos?\n\n⚠️ Isto vai SUBSTITUIR todos os dados atuais!`;
+                    
+                    if (confirm(confirmMsg)) {
+                        events = importedData.events;
+                        clientNames = importedData.clientNames || [];
+                        workoutTypes = importedData.workoutTypes || [];
+                        
+                        saveEvents();
+                        localStorage.setItem('ptClientNames', JSON.stringify(clientNames));
+                        localStorage.setItem('ptWorkoutTypes', JSON.stringify(workoutTypes));
+                        
+                        renderEvents();
+                        alert('✅ Dados importados com sucesso!');
+                    }
+                } catch (error) {
+                    alert('❌ Erro ao importar: ' + error.message);
+                }
+                
+                event.target.value = '';
+            };
+            
+            reader.readAsText(file);
+        }
+
+        function cancelEvent(id) {
+            if (confirm('Tem a certeza que deseja cancelar esta entrada?')) {
+                events = events.filter(e => e.id !== id);
+                saveEvents();
+                renderEvents();
+            }
+        }
+
+        function editEvent(id) {
+            const event = events.find(e => e.id === id);
+            if (!event) return;
+
+            document.getElementById('modal').style.display = 'flex';
+            document.getElementById('modalTitle').textContent = '✏️ Alterar Entrada';
+
+            document.getElementById('eventType').value = event.type;
+            document.getElementById('eventDate').value = event.date;
+            document.getElementById('eventStartTime').value = event.startTime || event.time || '';
+            document.getElementById('eventEndTime').value = event.endTime || '';
+            
+            const clientNameInput = document.getElementById('clientName');
+            if (event.clientName) {
+                clientNameInput.value = event.clientName;
+                clientNameInput.readOnly = true;
+                clientNameInput.style.backgroundColor = 'var(--surface)';
+                clientNameInput.style.cursor = 'not-allowed';
+                clientNameInput.style.opacity = '0.7';
+            }
+            
+            document.getElementById('workoutType').value = event.workoutType || '';
+
+            updateEventTypeFields();
+
+            window.currentEditId = id;
+        }
+
+        function deleteEvent(id) {
+            // Kept for backwards compatibility, redirects to cancelEvent
+            cancelEvent(id);
+        }
+
+        function saveEvents() {
+            localStorage.setItem('ptAgenda', JSON.stringify(events));
+        }
+
+        function renderEvents() {
+            const filterDate = filterDateInput.value;
+            const filteredEvents = filterDate 
+                ? events.filter(e => e.date === filterDate)
+                : events;
+
+            const sortedEvents = filteredEvents.sort((a, b) => {
+                const timeA = a.startTime || a.time || '00:00';
+                const timeB = b.startTime || b.time || '00:00';
+                const dateA = new Date(a.date + ' ' + timeA);
+                const dateB = new Date(b.date + ' ' + timeB);
+                return dateA - dateB;
+            });
+
+            const eventsList = document.getElementById('eventsList');
+            
+            if (sortedEvents.length === 0) {
+                eventsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <div class="empty-state-text">Nenhuma entrada para esta data</div>
+                    </div>
+                `;
+            } else {
+                eventsList.innerHTML = sortedEvents.map(event => {
+                    const typeLabels = {
+                        client: 'Cliente',
+                        gym: 'Sala',
+                        out: 'Livre'
+                    };
+
+                    const dateObj = new Date(event.date + 'T00:00:00');
+                    const dayOfWeek = dateObj.toLocaleDateString('pt-PT', { weekday: 'long' });
+                    const dayOfWeekCapitalized = dayOfWeek.charAt(0).toUpperCase() + dayOfWeek.slice(1);
+                    const formattedDate = dateObj.toLocaleDateString('pt-PT', { 
+                        day: '2-digit', 
+                        month: 'long',
+                        year: 'numeric'
+                    }) + ' - ' + dayOfWeekCapitalized;
+
+                    // Support old events with single 'time' field
+                    const displayTime = event.startTime && event.endTime 
+                        ? `${event.startTime} - ${event.endTime}`
+                        : event.time;
+
+                    return `
+                        <div class="event-card ${event.type}">
+                            <div class="event-header">
+                                <div>
+                                    <div class="event-type ${event.type}">${typeLabels[event.type]}</div>
+                                </div>
+                                <div class="event-actions">
+                                    <button class="delete-btn" onclick="cancelEvent(${event.id})">🗑️ Cancelar</button>
+                                    <button class="edit-btn" onclick="editEvent(${event.id})">✏️ Alterar</button>
+                                </div>
+                            </div>
+                            <div class="event-time">${displayTime}</div>
+                            ${event.clientName ? `<div class="event-client">${event.clientName}</div>` : ''}
+                            ${event.workoutType ? `<div class="event-client" style="color: var(--text-dim); font-size: 0.9rem;">💪 ${event.workoutType}</div>` : ''}
+                            <div class="event-date">${formattedDate}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            updateStats(filterDate);
+        }
+
+        function updateStats(filterDate) {
+            const filteredEvents = filterDate 
+                ? events.filter(e => e.date === filterDate)
+                : events;
+
+            const clientCount = filteredEvents.filter(e => e.type === 'client').length;
+            
+            // Calculate total minutes for gym and out
+            function calculateMinutes(type) {
+                return filteredEvents
+                    .filter(e => e.type === type)
+                    .reduce((total, event) => {
+                        if (event.startTime && event.endTime) {
+                            const [startH, startM] = event.startTime.split(':').map(Number);
+                            const [endH, endM] = event.endTime.split(':').map(Number);
+                            const minutes = (endH * 60 + endM) - (startH * 60 + startM);
+                            return total + minutes;
+                        }
+                        return total;
+                    }, 0);
+            }
+            
+            const gymMinutes = calculateMinutes('gym');
+            const clientMinutes = calculateMinutes('client');
+            
+            // Calculate available time based on the day of week
+            let availableMinutes = 0;
+            if (filterDate) {
+                const dateObj = new Date(filterDate + 'T00:00:00');
+                const dayOfWeek = dateObj.getDay(); // 0=Sunday, 1=Monday, ..., 6=Saturday
+                
+                if (dayOfWeek >= 1 && dayOfWeek <= 5) { // Monday to Friday
+                    // 07:00 to 22:00 = 15 hours = 900 minutes
+                    availableMinutes = 15 * 60;
+                } else if (dayOfWeek === 6) { // Saturday
+                    // 09:00 to 20:00 = 11 hours = 660 minutes
+                    availableMinutes = 11 * 60;
+                } else { // Sunday
+                    // 09:00 to 13:00 = 4 hours = 240 minutes
+                    availableMinutes = 4 * 60;
+                }
+            } else {
+                // If no date filter, use 24 hours
+                availableMinutes = 24 * 60;
+            }
+            
+            const freeMinutes = availableMinutes - gymMinutes - clientMinutes;
+            
+            function formatHoursMinutes(totalMinutes) {
+                const hours = Math.floor(totalMinutes / 60);
+                const minutes = totalMinutes % 60;
+                return `${hours}h ${minutes}m`;
+            }
+
+            document.getElementById('clientCount').textContent = clientCount;
+            document.getElementById('gymCount').textContent = formatHoursMinutes(gymMinutes);
+            document.getElementById('outCount').textContent = formatHoursMinutes(freeMinutes);
+            
+            // Update weekly trainings
+            updateWeeklyTrainings();
+        }
+
+        function updateWeeklyTrainings() {
+            // Get current week (Monday to Sunday)
+            const now = new Date();
+            const currentDay = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
+            
+            // Calculate Monday of current week
+            const daysFromMonday = currentDay === 0 ? 6 : currentDay - 1;
+            const monday = new Date(now);
+            monday.setDate(now.getDate() - daysFromMonday);
+            monday.setHours(0, 0, 0, 0);
+            
+            // Calculate Sunday of current week
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+            sunday.setHours(23, 59, 59, 999);
+            
+            // Filter client events in this week
+            const weeklyClientEvents = events.filter(event => {
+                if (event.type !== 'client') return false;
+                const eventDate = new Date(event.date + 'T00:00:00');
+                return eventDate >= monday && eventDate <= sunday;
+            });
+            
+            // Calculate trainings (1 training = 45 minutes slot)
+            let totalTrainings = 0;
+            weeklyClientEvents.forEach(event => {
+                if (event.startTime && event.endTime) {
+                    const [startH, startM] = event.startTime.split(':').map(Number);
+                    const [endH, endM] = event.endTime.split(':').map(Number);
+                    const minutes = (endH * 60 + endM) - (startH * 60 + startM);
+                    // Each 45 minutes = 1 training
+                    totalTrainings += Math.floor(minutes / 45);
+                }
+            });
+            
+            document.getElementById('weeklyTrainings').textContent = totalTrainings;
+        }
+
+        function openClientDashboard() {
+            const clientSessions = {};
+            
+            // Group all client sessions by client name
+            events.filter(e => e.type === 'client' && e.clientName).forEach(event => {
+                const clientName = event.clientName;
+                if (!clientSessions[clientName]) {
+                    clientSessions[clientName] = [];
+                }
+                clientSessions[clientName].push({
+                    date: event.date,
+                    startTime: event.startTime,
+                    endTime: event.endTime,
+                    workoutType: event.workoutType
+                });
+            });
+            
+            // Sort clients alphabetically
+            const sortedClients = Object.keys(clientSessions).sort();
+            
+            const dashboardList = document.getElementById('clientDashboardList');
+            
+            if (sortedClients.length === 0) {
+                dashboardList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-dim);">
+                        <div style="font-size: 3rem; margin-bottom: 16px;">📭</div>
+                        <div>Ainda não há clientes registados</div>
+                    </div>
+                `;
+            } else {
+                dashboardList.innerHTML = sortedClients.map(clientName => {
+                    const sessions = clientSessions[clientName];
+                    // Sort sessions by date (most recent first)
+                    sessions.sort((a, b) => new Date(b.date) - new Date(a.date));
+                    
+                    const totalSessions = sessions.length;
+                    const lastSession = sessions[0];
+                    const lastSessionDate = new Date(lastSession.date).toLocaleDateString('pt-PT', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+                    
+                    return `
+                        <div class="client-item" onclick="toggleClientSessions('${clientName}')">
+                            <div class="client-item-name">👤 ${clientName}</div>
+                            <div class="client-item-stats">
+                                <span>📊 ${totalSessions} sessões</span>
+                                <span>🕐 Última: ${lastSessionDate}</span>
+                            </div>
+                            <div id="sessions-${clientName}" class="client-sessions-list" style="display: none;">
+                                ${sessions.map(session => {
+                                    const sessionDate = new Date(session.date).toLocaleDateString('pt-PT', {
+                                        day: '2-digit',
+                                        month: 'long',
+                                        year: 'numeric',
+                                        weekday: 'short'
+                                    });
+                                    const time = session.startTime && session.endTime 
+                                        ? `${session.startTime} - ${session.endTime}`
+                                        : '';
+                                    const workout = session.workoutType ? `💪 ${session.workoutType}` : '';
+                                    return `
+                                        <div class="session-item">
+                                            <span>${sessionDate}</span>
+                                            <span>${time} ${workout}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            document.getElementById('clientDashboardModal').style.display = 'flex';
+        }
+
+        function closeClientDashboard() {
+            document.getElementById('clientDashboardModal').style.display = 'none';
+        }
+
+        function toggleClientSessions(clientName) {
+            const sessionsDiv = document.getElementById(`sessions-${clientName}`);
+            if (sessionsDiv.style.display === 'none') {
+                sessionsDiv.style.display = 'block';
+            } else {
+                sessionsDiv.style.display = 'none';
+            }
+        }
+
+        // Initial render
+        renderEvents();
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            const clientDashboard = document.getElementById('clientDashboardModal');
+            
+            if (event.target === modal) {
+                closeModal();
+            }
+            if (event.target === clientDashboard) {
+                closeClientDashboard();
+            }
+        }
+
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('Service Worker registrado!'))
+                    .catch(err => console.log('Erro no Service Worker:', err));
+            });
+        }
+    </script>
+</body>
+</html>
